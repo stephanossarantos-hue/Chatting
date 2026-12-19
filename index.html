@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Huddle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#1a1a1c;--s:#2a2a2d;--t:#ececec;--m:#9a9a9f;--a:#2563eb;--b:#38383c}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--t)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--s);color:var(--t)}
+button.p{background:var(--a);color:#fff}
+input{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--b);background:var(--s);color:var(--t);min-width:0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.small{color:var(--m);font-size:13px}
+#login{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.g{display:flex;align-items:center;gap:12px;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:24px;font-weight:500;padding:12px 22px}.g:disabled{opacity:.6}#setup{display:none;max-width:320px;color:#fbbf24}
+#app{height:100%;display:none;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--b)}
+header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list{flex:1;overflow:auto}.row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--b);cursor:pointer}
+.row b{flex:1}.dot{width:9px;height:9px;border-radius:50%;background:#22c55e}
+#chat{display:none;flex:1;flex-direction:column;min-height:0}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:8px 12px;border-radius:16px;background:var(--s);align-self:flex-start;word-wrap:break-word}
+.m.me{align-self:flex-end;background:var(--a);color:#fff}.m img{max-width:100%;border-radius:10px;display:block}
+#f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--b)}#f input{flex:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.box{background:var(--bg);border:1px solid var(--b);border-radius:18px;padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.btns{display:flex;gap:10px}video{width:100%;border-radius:14px;background:#000;max-height:50vh}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#000c;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:50}
+#call{position:fixed;inset:0;background:#0d0d0e;display:none;z-index:20}
+#rv{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;object-fit:cover}#rv.off{visibility:hidden}
+#cinfo{position:absolute;left:0;right:0;top:28%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:1}
+#call.vid #cinfo{top:calc(14px + env(safe-area-inset-top,0px));text-shadow:0 1px 4px #000}#call.vid #cbig{display:none}
+#cbig{width:120px;height:120px;font-size:48px}
+#lv{position:absolute;right:12px;bottom:130px;width:96px;height:136px;object-fit:cover;border-radius:12px;z-index:2;display:none;transform:scaleX(-1)}
+#ctl{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:16px;z-index:2}
+.rb{width:58px;height:58px;border-radius:50%;font-size:22px;padding:0}.rb.offb{background:#fff;color:#111}.rb.end{background:#dc2626;color:#fff}
+</style></head><body>
+
+<div id="login"><div style="font-size:56px">💬</div><h1 style="margin:0">Huddle</h1>
+<p class="small">Chat, share photos and call your friends.</p>
+<button class="g" id="gbtn" disabled><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+<p class="small" id="setup">Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID to the .env file (see README), then restart.</p></div>
+
+<div id="app">
+<header id="hmain"><div class="av" id="myav"></div><b id="myname"></b><button id="addf" class="p">＋ Friends</button><button id="edit">Edit</button></header>
+<div id="list"></div>
+<div id="chat"><header><button id="back">←</button><div class="av" id="cav"></div><b id="cname"></b><button id="ac">📞</button><button id="vc">📹</button></header>
+<div id="msgs"></div>
+<form id="f"><button type="button" id="cam">📷</button><button type="button" id="gal">🖼️</button><input id="txt" placeholder="Message" autocomplete="off"><button class="p">Send</button></form></div></div>
+
+<input type="file" id="fgal" accept="image/*" hidden><input type="file" id="fav" accept="image/*" hidden>
+
+<div class="ov" id="prof"><div class="box"><div class="av" id="pav" style="width:96px;height:96px;font-size:36px"></div>
+<button id="pick">Choose from gallery</button><input id="pname" placeholder="Your name" maxlength="30" style="width:100%">
+<div class="btns"><button id="pcancel">Cancel</button><button class="p" id="psave">Save</button></div><button id="logout" class="small">Log out</button></div></div>
+
+<div class="ov" id="fov"><div class="box" style="max-height:85vh;align-items:stretch"><b>Add friends</b><input id="fq" placeholder="Search people by name"><div id="fres" style="overflow:auto;display:flex;flex-direction:column;gap:4px"></div><button id="fx">Close</button></div></div>
+
+<div class="ov" id="camov"><div class="box"><video id="cv" autoplay playsinline muted></video><div class="btns"><button id="cx">Close</button><button class="p" id="snap">Take photo</button></div></div></div>
+
+<div class="ov" id="inc" style="z-index:30"><div class="box"><div class="av" id="iav" style="width:80px;height:80px;font-size:32px"></div><b id="iname"></b><span class="small" id="ikind"></span>
+<div class="btns"><button id="dec" class="rb end">✕</button><button id="acc" class="rb p" style="background:#16a34a">📞</button></div></div></div>
+
+<div id="call"><video id="rv" autoplay playsinline class="off"></video>
+<div id="cinfo"><div class="av" id="cbig"></div><b id="cn" style="font-size:22px"></b><span id="cs" class="small"></span></div>
+<video id="lv" autoplay playsinline muted></video>
+<div id="ctl"><button class="rb" id="mic">🎤</button><button class="rb" id="cm">📹</button><button class="rb end" id="end">📵</button></div></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let token=localStorage.hc_token,me=null,friends=[],online=new Set(),cur=null,msgs=[],ws=null,cfg={};
+const api=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:b?JSON.stringify(b):undefined});
+  if(r.status===401){logout();throw new Error("Signed out")}if(!r.ok)throw new Error("Request failed");return r.json()};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
+const fuser=id=>(friends.find(f=>f.user.id===id)||{}).user||{name:"Friend"};
+function avatar(el,u){el.innerHTML="";if(u&&u.photo){const i=document.createElement("img");i.src=u.photo;el.append(i)}else el.textContent=((u&&u.name)||"?")[0].toUpperCase()}
+async function shrink(file,max){const bm=await createImageBitmap(file),r=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=bm.width*r;c.height=bm.height*r;c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85)}
+
+// ---------- login ----------
+async function init(){cfg=await (await fetch("/api/config")).json();if(token){try{await boot();return}catch{}}showLogin()}
+function showLogin(){$("login").style.display="flex";$("app").style.display="none";
+  if(!cfg.clientId){$("setup").style.display="block";return}
+  const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";
+  s.onload=()=>{const tc=google.accounts.oauth2.initTokenClient({client_id:cfg.clientId,scope:"openid email profile",prompt:"select_account",
+      callback:r=>r.access_token?login({access_token:r.access_token}):toast("Google sign-in cancelled"),error_callback:()=>toast("Google sign-in cancelled")});
+    $("gbtn").disabled=false;$("gbtn").onclick=()=>tc.requestAccessToken({prompt:"select_account"})};   // always shows "Choose an account"
+  s.onerror=()=>toast("Could not reach Google");document.head.append(s)}
+async function login(b){try{const r=await (await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).json();
+  if(!r.token)throw 0;token=r.token;localStorage.hc_token=token;await boot()}catch{toast("Login failed")}}
+function logout(){localStorage.removeItem("hc_token");token=null;ws&&(ws.onclose=null,ws.close());location.reload()}
+$("logout").onclick=logout;
+async function boot(){const r=await api("GET","/api/me");me=r.user;friends=r.friends;$("login").style.display="none";$("app").style.display="flex";render();connect()}
+function connect(){ws&&(ws.onclose=null,ws.close());ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws?token="+token);
+  ws.onmessage=e=>onWs(JSON.parse(e.data));ws.onclose=()=>setTimeout(()=>token&&connect(),2000)}
+async function refresh(){friends=(await api("GET","/api/me")).friends;render();if($("fov").style.display==="flex")renderF()}
+function onWs(d){if(d.type==="online"){online=new Set(d.ids);renderList()}else if(d.type==="refresh")refresh();
+  else if(d.type==="msg"){if(cur===d.m.from){msgs.push(d.m);renderMsgs()}else toast("New message from "+fuser(d.m.from).name)}
+  else if(d.type==="sig")onSig(d)}
+
+// ---------- friends list ----------
+function render(){avatar($("myav"),me);$("myname").textContent=me.name;renderList()}
+function renderList(){const L=$("list");L.innerHTML="";const acc=friends.filter(f=>f.status==="accepted"),rq=friends.filter(f=>f.incoming).length;
+  $("addf").textContent=rq?"＋ Friends ("+rq+")":"＋ Friends";
+  if(!acc.length){const p=document.createElement("p");p.className="small";p.style.cssText="margin:28px auto;text-align:center";p.textContent="No friends yet. Tap ＋ Friends to find people.";L.append(p)}
+  acc.forEach(f=>{const r=document.createElement("div"),a=document.createElement("div"),n=document.createElement("b");r.className="row";a.className="av";avatar(a,f.user);n.textContent=f.user.name;r.append(a,n);
+    if(online.has(f.user.id)){const d=document.createElement("span");d.className="dot";r.append(d)}r.onclick=()=>openChat(f.user.id);L.append(r)})}
+let ft;$("fq").oninput=()=>{clearTimeout(ft);ft=setTimeout(renderF,250)};
+$("addf").onclick=()=>{$("fov").style.display="flex";$("fq").value="";renderF()};$("fx").onclick=()=>$("fov").style.display="none";
+async function act(id,a){try{await api("POST","/api/friends/"+id,{action:a});await refresh()}catch(e){toast(e.message)}}
+async function renderF(){const R=$("fres"),q=$("fq").value.trim();let hits=[];
+  if(q)try{hits=await api("GET","/api/search?q="+encodeURIComponent(q))}catch{}
+  if($("fq").value.trim()!==q)return;R.innerHTML="";
+  const sec=t=>{const h=document.createElement("small");h.className="small";h.textContent=t;R.append(h)};
+  const row=(u,btns)=>{const r=document.createElement("div"),a=document.createElement("div"),n=document.createElement("b");r.className="row";r.style.cssText="cursor:default;padding:8px 4px;border:0";a.className="av";avatar(a,u);n.textContent=u.name;r.append(a,n);
+    btns.forEach(b=>{const x=document.createElement("button");x.textContent=b[0];if(b[2])x.className="p";x.onclick=b[1];r.append(x)});R.append(r)};
+  if(!q){const inc=friends.filter(f=>f.incoming);if(inc.length){sec("Friend requests");inc.forEach(f=>row(f.user,[["Accept",()=>act(f.user.id,"accept"),1],["Decline",()=>act(f.user.id,"decline")]]))}
+    sec("Search by name to find people who use Huddle.");return}
+  if(!hits.length)return sec("No one found.");
+  hits.forEach(u=>row(u,u.status==="none"?[["Add",()=>act(u.id,"add"),1]]:u.status==="sent"?[["Cancel request",()=>act(u.id,"remove")]]:u.status==="incoming"?[["Accept",()=>act(u.id,"accept"),1]]:[["Friends ✓",()=>{}]]))}
+
+// ---------- profile ----------
+let newPhoto=null;
+$("edit").onclick=()=>{newPhoto=null;$("pname").value=me.name;avatar($("pav"),me);$("prof").style.display="flex"};
+$("pcancel").onclick=()=>$("prof").style.display="none";$("pick").onclick=()=>$("fav").click();
+$("fav").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;newPhoto=await shrink(f,400);avatar($("pav"),{name:"?",photo:newPhoto})};
+$("psave").onclick=async()=>{try{me=await api("PUT","/api/profile",{name:$("pname").value,photo:newPhoto});render();$("prof").style.display="none"}catch(e){toast(e.message)}};
+
+// ---------- chat ----------
+async function openChat(id){cur=id;const u=fuser(id);avatar($("cav"),u);$("cname").textContent=u.name;$("hmain").style.display=$("list").style.display="none";$("chat").style.display="flex";
+  msgs=await api("GET","/api/messages/"+id);renderMsgs(true)}
+$("back").onclick=()=>{cur=null;$("chat").style.display="none";$("hmain").style.display="flex";$("list").style.display=""};
+function renderMsgs(force){const B=$("msgs"),near=B.scrollHeight-B.scrollTop-B.clientHeight<120;B.innerHTML="";
+  msgs.forEach(m=>{const d=document.createElement("div");d.className="m"+(m.from===me.id?" me":"");
+    if(m.img){const i=document.createElement("img");i.src=m.img;d.append(i)}if(m.text){const s=document.createElement("span");s.textContent=m.text;d.append(s)}B.append(d)});
+  if(near||force)B.scrollTop=B.scrollHeight}
+async function sendMsg(b){try{msgs.push(await api("POST","/api/messages/"+cur,b));renderMsgs(true)}catch{toast("Could not send")}}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("txt").value.trim();if(!v)return;$("txt").value="";sendMsg({text:v})};
+$("gal").onclick=()=>$("fgal").click();
+$("fgal").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)sendMsg({image:await shrink(f,1280)})};
+let cs=null;
+$("cam").onclick=async()=>{try{cs=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("cv").srcObject=cs;$("camov").style.display="flex"}catch(e){toast("Camera unavailable: "+e.message)}};
+const closeCam=()=>{cs&&cs.getTracks().forEach(t=>t.stop());$("camov").style.display="none"};$("cx").onclick=closeCam;
+$("snap").onclick=()=>{const v=$("cv"),c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const d=c.toDataURL("image/jpeg",.85);closeCam();sendMsg({image:d})};
+
+// ---------- calls (WebRTC, signaling through the server) ----------
+let pc=null,peer=null,ls=null,rs=null,camTrack=null,pending=null,iceQ=[],ac=null,rg=null,tmo=null,tick=null,t0=0;
+const sigTo=(to,o)=>ws&&ws.readyState===1&&ws.send(JSON.stringify({type:"sig",to,...o}));
+const sig=o=>sigTo(peer,o);
+function ring(on){clearInterval(rg);if(!on)return;try{ac=ac||new AudioContext();const b=()=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)};b();rg=setInterval(b,1800)}catch{}}
+async function getMedia(video){ls=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});camTrack=video?ls.getVideoTracks()[0]:null}
+function setupPc(){pc=new RTCPeerConnection({iceServers:cfg.iceServers});rs=new MediaStream();$("rv").srcObject=rs;
+  pc.onicecandidate=e=>e.candidate&&sig({kind:"ice",c:e.candidate});
+  pc.ontrack=e=>rs.addTrack(e.track);
+  pc.onconnectionstatechange=()=>{if(pc&&pc.connectionState==="connected")connected();if(pc&&["failed","closed"].includes(pc.connectionState)){toast("Call ended");endCall(false)}};
+  ls.getAudioTracks().forEach(t=>pc.addTrack(t,ls))}
+const vtr=()=>pc.getTransceivers().find(t=>t.receiver.track.kind==="video");
+function callUI(name,u,status){avatar($("cbig"),u);$("cn").textContent=name;$("cs").textContent=status;$("call").style.display="block";$("call").classList.remove("vid");remoteCam(false);localUI()}
+function localUI(){$("lv").srcObject=null;$("lv").srcObject=ls;$("lv").style.display=camTrack?"block":"none";$("cm").classList.toggle("offb",!camTrack);$("cm").textContent=camTrack?"📹":"🚫"}
+function remoteCam(on){$("rv").classList.toggle("off",!on);$("call").classList.toggle("vid",on)}
+async function startCall(video){if(pc||pending)return toast("Already in a call");if(!online.has(cur))return toast(fuser(cur).name+" is offline");
+  peer=cur;try{await getMedia(video)}catch(e){peer=null;return toast("Can't use "+(video?"camera/mic":"mic")+": "+e.message)}
+  setupPc();const vt=pc.addTransceiver("video",{direction:"sendrecv"});if(camTrack)vt.sender.replaceTrack(camTrack);
+  callUI(fuser(peer).name,fuser(peer),"Calling…");ring(true);
+  const o=await pc.createOffer();await pc.setLocalDescription(o);sig({kind:"offer",sdp:o,video});
+  tmo=setTimeout(()=>{toast("No answer");endCall(true)},45000)}
+$("ac").onclick=()=>startCall(false);$("vc").onclick=()=>startCall(true);
+function connected(){ring(false);clearTimeout(tmo);if(tick)return;t0=Date.now();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("cs").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500)}
+async function addIce(c){if(pc&&pc.remoteDescription)try{await pc.addIceCandidate(c)}catch{}else iceQ.push(c)}
+async function onSig(d){
+  if(d.kind==="offer"){if(pc||pending)return sigTo(d.from,{kind:"busy"});
+    pending=d;peer=d.from;iceQ=[];avatar($("iav"),fuser(d.from));$("iname").textContent=fuser(d.from).name;$("ikind").textContent=d.video?"Incoming video call":"Incoming voice call";$("inc").style.display="flex";ring(true)}
+  else if(d.from!==peer)return;
+  else if(d.kind==="answer"&&pc){await pc.setRemoteDescription(d.sdp);iceQ.splice(0).forEach(addIce);clearTimeout(tmo);ring(false);$("cs").textContent="Connecting…";remoteCam(!!d.video)}
+  else if(d.kind==="ice")addIce(d.c);
+  else if(d.kind==="cam")remoteCam(!!d.on);
+  else if(d.kind==="end"){toast("Call ended");endCall(false)}
+  else if(d.kind==="decline"){toast("Call declined");endCall(false)}
+  else if(d.kind==="busy"){toast("Line is busy");endCall(false)}
+  else if(d.kind==="unavailable"){toast("Not available right now");endCall(false)}}
+$("acc").onclick=async()=>{const d=pending;pending=null;$("inc").style.display="none";ring(false);
+  try{await getMedia(d.video);setupPc();await pc.setRemoteDescription(d.sdp);iceQ.splice(0).forEach(addIce);
+    const vt=vtr();vt.direction="sendrecv";if(camTrack)vt.sender.replaceTrack(camTrack);
+    callUI(fuser(peer).name,fuser(peer),"Connecting…");remoteCam(!!d.video);
+    const a=await pc.createAnswer();await pc.setLocalDescription(a);sig({kind:"answer",sdp:a,video:!!camTrack})}
+  catch(e){toast("Could not answer: "+e.message);endCall(true)}};
+$("dec").onclick=()=>{sig({kind:"decline"});pending=null;peer=null;$("inc").style.display="none";ring(false)};
+function endCall(notify){if(notify&&peer)sig({kind:"end"});ring(false);clearTimeout(tmo);clearInterval(tick);tick=null;
+  pc&&(pc.onconnectionstatechange=null,pc.close());pc=null;peer=null;pending=null;iceQ=[];
+  ls&&ls.getTracks().forEach(t=>t.stop());ls=null;camTrack=null;$("rv").srcObject=null;$("lv").srcObject=null;$("call").style.display=$("inc").style.display="none"}
+$("end").onclick=()=>endCall(true);
+$("mic").onclick=()=>{const t=ls&&ls.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$("mic").textContent=t.enabled?"🎤":"🔇";$("mic").classList.toggle("offb",!t.enabled)}};
+$("cm").onclick=async()=>{if(!pc)return;const vt=vtr();
+  if(camTrack){camTrack.stop();ls.removeTrack(camTrack);camTrack=null;await vt.sender.replaceTrack(null)}
+  else try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});camTrack=s.getVideoTracks()[0];ls.addTrack(camTrack);await vt.sender.replaceTrack(camTrack)}catch(e){return toast("Camera unavailable: "+e.message)}
+  sig({kind:"cam",on:!!camTrack});localUI()};
+init();
+</script></body></html>
